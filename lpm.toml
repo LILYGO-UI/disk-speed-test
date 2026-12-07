@@ -1,0 +1,55 @@
+schema_version = 1
+
+[project]
+package = "lilygo-ui-disk-sepped-test"
+version = "0.2.3"
+app_id = "cc.lilygo.ui.DiskSeppedTest"
+title = "Disk Speed Test"
+summary = "A visual disk throughput benchmark for LILYGO UI"
+description = "Measure sequential and random disk I/O with four independently runnable workloads in MB/s or IOPS."
+license = "MIT"
+source_repo = "https://github.com/LILYGO-UI/template"
+homepage = "https://github.com/LILYGO-UI"
+categories = ["System", "Utilities"]
+
+[[project.authors]]
+name = "lbuque"
+email = "110239031@qq.com"
+
+[project.assets]
+icon = "assets/app-icon.png"
+
+[[project.assets.screenshots]]
+path = "assets/previews/preview1.png"
+caption = "Read and write throughput in landscape"
+
+[[project.assets.screenshots]]
+path = "assets/previews/portrait.png"
+caption = "Read and write throughput in portrait"
+
+[[project.permissions]]
+id = "filesystem"
+access = "read-write"
+scope = "shared-data"
+reason = "Measure read and write performance using a private temporary file in the selected directory."
+
+[project.compatibility]
+architectures = ["arm64", "riscv64"]
+min_appkit_version = "0.1.0"
+
+[project.launcher]
+order = 90
+
+[build]
+host_preset = "host-simulator"
+cross_preset = "cm0-cross"
+package_dir = "dist"
+
+[deploy]
+host = "raspberrypi.local"
+user = "pi"
+port = 22
+
+[build.cross_presets]
+"arm64" = "cm0-cross"
+"riscv64" = "k230-debian"
