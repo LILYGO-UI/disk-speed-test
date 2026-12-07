@@ -1,15 +1,15 @@
 schema_version = 1
 
 [project]
-package = "lilygo-ui-disk-sepped-test"
-version = "0.2.3"
-app_id = "cc.lilygo.ui.DiskSeppedTest"
+package = "lilygo-ui-disk-speed-test"
+version = "0.1.0"
+app_id = "cc.lilygo.ui.DiskSpeedTest"
 title = "Disk Speed Test"
 summary = "A visual disk throughput benchmark for LILYGO UI"
 description = "Measure sequential and random disk I/O with four independently runnable workloads in MB/s or IOPS."
 license = "MIT"
-source_repo = "https://github.com/LILYGO-UI/template"
-homepage = "https://github.com/LILYGO-UI"
+source_repo = "https://github.com/LILYGO-UI/disk-speed-test"
+homepage = "https://github.com/LILYGO-UI/disk-speed-test"
 categories = ["System", "Utilities"]
 
 [[project.authors]]

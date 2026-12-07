@@ -207,13 +207,13 @@ aarch64-linux-gnu-g++ --version
 Debian 或 Ubuntu 可以安装：
 
 ```sh
-sudo apt install gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+sudo apt install gcc-aarch64-linux-gnu g++-aarch64-linux-gnu dpkg-dev
 ```
 
 Apple Silicon macOS 可以安装：
 
 ```sh
-brew install aarch64-unknown-linux-gnu
+brew install aarch64-unknown-linux-gnu dpkg
 ```
 
 构建 ARM64 Debian 软件包：
@@ -226,8 +226,13 @@ lpm pack --arch arm64
 SHA-256，并将 sysroot 解压到 `.cache/cm0-bsp/0.1.0/sysroot`。之后的配置会复用该缓存。
 如需修改缓存位置，可在配置时传入 `-DCM0_BSP_CACHE_DIR=/absolute/path/to/cache`。
 
-CPack 将软件包写入 `dist/`，包名为 `lilygo-ui-disk-sepped-test`。软件包包含可执行文件、Launcher
-manifest 和图标、desktop 条目、AppStream 元数据及共享字体许可文件。目标系统需要提供软件包
+发布版 BSP `0.1.0` 的 dpkg 数据库只有 `var/lib/dpkg/status`。首次为 ARM64 打包时，
+CPack 从 Debian 和 Raspberry Pi 下载与 BSP 匹配的运行库包并校验 SHA-256，AppKit 根据
+包内的文件清单和 ABI 元数据计算 `Depends` 中的最低库版本。后续打包复用
+`build/cm0-cross/cm0-deb-cache/`。使用自带完整 dpkg 元数据的 SDK 时，直接读取其包数据库。
+
+CPack 将 `lilygo-ui-disk-speed-test` 软件包写入 `dist/`。安装时会替换使用旧拼写的包。
+软件包包含可执行文件、Launcher manifest 和图标、desktop 条目、AppStream 元数据及共享字体许可文件。目标系统需要提供软件包
 声明的依赖，包括 `lilygo-ui-appkit-dev >= 0.1.0`。
 
 底层命令如下：
@@ -271,11 +276,13 @@ lpm pack
 
 ## 真机验收
 
+HIL 使用 `apt-get --no-remove` 安装软件包。如果板上仍装有旧拼写的包，需由管理员先完成一次包名迁移，再用新名称运行验收。
+
 在 LILYGO UI 工作区根目录提交当前源码，运行已登记的 CM0 和 K230 双板验收流程：
 
 ```sh
-./agent-hil/hilctl accept LILYGO-UI/disk-sepped-test \
-  --source ./disk-sepped-test
+./agent-hil/hilctl accept LILYGO-UI/disk-speed-test \
+  --source ./disk-speed-test
 ```
 
 验收流程会分别构建两个板卡版本，并运行 16 MiB 四项测速、单项重测、结果单位切换和英文 LVGL

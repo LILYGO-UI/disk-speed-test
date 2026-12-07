@@ -143,8 +143,6 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     endforeach()
 endif()
 
-# New applications have no legacy CM0 package to replace. Add Debian migration
-# fields only when this project supersedes an actually published package.
 if(LILYGO_UI_TARGET_OS STREQUAL "buildroot")
     set(CPACK_GENERATOR TGZ)
     set(CPACK_PACKAGE_FILE_NAME "${LILYGO_UI_PACKAGE_NAME}-${LILYGO_UI_VERSION}-${LILYGO_UI_PLATFORM}-${CMAKE_SYSTEM_PROCESSOR}")
@@ -172,6 +170,9 @@ set(CPACK_DEB_COMPONENT_INSTALL ON)
 set(CPACK_SET_DESTDIR ON)
 set(CPACK_COMPONENTS_ALL app)
 set(CPACK_DEBIAN_APP_PACKAGE_NAME "${LILYGO_UI_PACKAGE_NAME}")
+# Replace the previously installed package and its misspelled Launcher entry.
+set(CPACK_DEBIAN_APP_PACKAGE_CONFLICTS "lilygo-ui-disk-sepped-test")
+set(CPACK_DEBIAN_APP_PACKAGE_REPLACES "lilygo-ui-disk-sepped-test")
 set(CPACK_DEBIAN_APP_FILE_NAME DEB-DEFAULT)
 set(CPACK_DEBIAN_APP_PACKAGE_DEPENDS
     "libc6, libstdc++6, libdrm2, libfreetype6, lilygo-ui-appkit-dev (>= ${LILYGO_UI_MIN_APPKIT_VERSION})")
@@ -197,5 +198,11 @@ if("DEB" IN_LIST CPACK_GENERATOR AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
             "-DLilyGoUI_DIR=/path/to/cm0-appkit.")
     endif()
     lilygo_ui_enable_debian_dependencies()
+    if(CMAKE_CROSSCOMPILING AND CM0_BSP_VERSION STREQUAL "0.1.0" AND
+       CPACK_LILYGO_ARCHITECTURE STREQUAL "arm64")
+        set(CPACK_DISK_TEST_CM0_DEB_CACHE "${CMAKE_CURRENT_BINARY_DIR}/cm0-deb-cache")
+        list(PREPEND CPACK_PRE_BUILD_SCRIPTS
+            "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Cm0PackageSysroot.cmake")
+    endif()
 endif()
 include(CPack)

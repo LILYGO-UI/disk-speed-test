@@ -233,13 +233,13 @@ aarch64-linux-gnu-g++ --version
 On Debian or Ubuntu, install it with:
 
 ```sh
-sudo apt install gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+sudo apt install gcc-aarch64-linux-gnu g++-aarch64-linux-gnu dpkg-dev
 ```
 
 On Apple Silicon macOS, install the cross compiler with:
 
 ```sh
-brew install aarch64-unknown-linux-gnu
+brew install aarch64-unknown-linux-gnu dpkg
 ```
 
 Build the ARM64 Debian package with:
@@ -254,9 +254,16 @@ its pinned SHA-256 checksum, and extracts the sysroot to
 different cache directory, pass
 `-DCM0_BSP_CACHE_DIR=/absolute/path/to/cache` during configuration.
 
-CPack writes an ARM64 package to `dist/` with the package name
-`lilygo-ui-disk-sepped-test`. The package installs the executable, Launcher
-manifest and icon, desktop entry, AppStream metadata, and shared-font license
+The released BSP `0.1.0` contains only `var/lib/dpkg/status`. On the first
+ARM64 pack, CPack downloads matching runtime packages from Debian and Raspberry
+Pi and verifies their SHA-256 hashes. AppKit uses their file lists and ABI
+metadata to compute the minimum library versions in `Depends`. Later packs
+reuse `build/cm0-cross/cm0-deb-cache/`. SDKs with complete dpkg metadata use
+their own package database directly.
+
+CPack writes the `lilygo-ui-disk-speed-test` ARM64 package to `dist/`. It replaces
+the package with the old spelling and installs the executable, Launcher manifest
+and icon, desktop entry, AppStream metadata, and shared-font license
 notices. The target system must provide the dependencies declared by the
 package, including `lilygo-ui-appkit-dev >= 0.1.0`.
 
@@ -306,12 +313,16 @@ configure or pass
 
 ## Device acceptance
 
+HIL installs packages with `apt-get --no-remove`. If a board still has the
+package with the old spelling, an administrator must migrate it once before
+running acceptance under the new name.
+
 From the LILYGO UI workspace root, submit the current source for the registered
 CM0 and K230 acceptance flow:
 
 ```sh
-./agent-hil/hilctl accept LILYGO-UI/disk-sepped-test \
-  --source ./disk-sepped-test
+./agent-hil/hilctl accept LILYGO-UI/disk-speed-test \
+  --source ./disk-speed-test
 ```
 
 The acceptance flow builds the application for both boards and exercises the
